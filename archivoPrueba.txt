@@ -1,1 +1,99 @@
-Hola mundo
+StringBuilder line = new StringBuilder();
+FileWriter fw = null;
+
+$_Query="SELECT FROM PIEZAS";
+rs1 = Gdr.consultar($_Query, 2);
+String path = "C:/Users/Public/Downloads/";
+java.util.Calendar fecha = java.util.Calendar.getInstance();
+String fechafile=fecha.get(java.util.Calendar.DATE) + ""+ fecha.get(java.util.Calendar.MONTH)    + "" + fecha.get(java.util.Calendar.YEAR);
+String fileName = "ArunicoERP_"+fechafile+".txt";
+fw = new FileWriter(path + fileName);
+
+if (qr == 1) {
+    rs1 = Gdr.consultar($_Query, 2);
+    String path = "C:/Users/Public/Downloads/";
+    java.util.Calendar fecha = java.util.Calendar.getInstance();
+    String fechafile=fecha.get(java.util.Calendar.DATE) + ""+ fecha.get(java.util.Calendar.MONTH)    + "" + fecha.get(java.util.Calendar.YEAR);
+    //String fileName = "ArunicoERP_"+fechafile+".txt";
+    String fileName = "ArunicoERP_.txt";
+    fw = new FileWriter(path + fileName);
+    while (rs1.next()) {
+        line.append(rs1.getString("cuenta").toString());
+
+        if ((rs1.getString("tipo_entrega").toString().equals("ER"))) {
+            String Plaza = rs1.getString("plaza").toString();
+            if (!Plaza.equals("N")) {
+                line.insert(0, "3");
+                line.append(rs1.getString("fecha").toString());
+                line.append(rs1.getString("plazan").toString());
+                line.append(endLine);
+            } else {
+                String test = rs1.getString("fecha").toString();
+                line.append(test);
+                line.append("000000");
+                if (rs1.getString("parentezco").toString().equals("TI") || rs1.getString("parentezco").toString().equals("CO") || rs1.getString("parentezco").toString().equals("HI") || rs1.getString("parentezco").toString().equals("PA") || rs1.getString("parentezco").toString().equals("HE") || rs1.getString("parentezco").toString().equals("OT")) {
+                    line.insert(0, "1");
+                    line.append("001");
+                } else if (rs1.getString("parentezco").toString().equals("VI") || rs1.getString("parentezco").toString().equals("AS") || rs1.getString("parentezco").toString().equals("SE") || rs1.getString("parentezco").toString().equals("AB") || rs1.getString("parentezco").toString().equals("CU") || rs1.getString("parentezco").toString().equals("PR") || rs1.getString("parentezco").toString().equals("SU") || rs1.getString("parentezco").toString().equals("TO")) {
+                    line.insert(0, "1");
+                    line.append("002");
+                }
+                //line.append(dbAppHelper.fieldValue("tipo_entrega_cat").toString());
+                line.append(rs1.getString("visita").toString());
+                line.append(rs1.getString("parentezco").toString());
+                line.append(rs1.getString("nombre").toString().replace(".", " ").replace(",", " ").replace("{", " ").replace("}", " ").replace("/", " ").replace("*", " ").replace("-", " ").replace("_", " ").replace("+", " "));
+                line.append(rs1.getString("identificacion").toString());
+                line.append(rs1.getString("nidentificacion").toString());
+                line.append(endLine);
+            }
+        } else if ((rs1.getString("tipo_entrega").toString().equals("DR")) || rs1.getString("tipo_entrega").toString().equals("DI")) {
+            if ((rs1.getString("motivo_qp").toString().equals("21"))) {
+                line.insert(0, "2");
+                line.append(rs1.getString("fecha").toString());
+                line.append("000000");
+                line.append(rs1.getString("visita").toString());
+                line.append("08");
+                line.append(endLine);
+            } else if ((rs1.getString("motivo_qp").toString().equals("22"))) {
+                line.insert(0, "8");
+                line.append(rs1.getString("fecha").toString());
+                line.append(endLine);
+            }
+            else if (rs1.getString("motivo").equals("06")){ //nueva condicion
+                line.insert(0,"8");
+                line.append(rs1.getString("fecha").toString());
+                line.append(endLine);
+            }
+            else {
+                line.insert(0, "2");
+                line.append(rs1.getString("fecha").toString());
+                line.append("000000");
+                line.append(rs1.getString("visita").toString());
+                line.append(rs1.getString("motivo").toString());
+                line.append(endLine);
+            }
+        } else if ((rs1.getString("tipo_entrega").toString().equals("EC"))) {
+            line.insert(0, "1");
+            line.append(rs1.getString("fecha").toString());
+            line.append("000000003PV                                       ");
+            line.append(endLine);
+        }
+
+        fw.append(line.toString());
+        line.setLength(0);
+        if (r == 0) {%>
+            <tr bgcolor='white' ALIGN='CENTER'>
+        <%
+            r = 1;
+        } else {
+            r = 0;
+        %>
+            <tr bgcolor='#E6E6E6' ALIGN='CENTER'>
+    <%  } %>
+            </tr>
+    <%
+    }
+    fw.close();
+    Gdr.cerrar();
+    out.print("Archivo se ha procesado");
+}
